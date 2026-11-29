@@ -82,7 +82,7 @@ configs:
       log:
         level: info
       runner:
-        capacity: 2
+        capacity: 1
         timeout: 3h
         labels:
           - "ubuntu-latest:docker://ghcr.io/catthehacker/ubuntu:act-22.04"
@@ -109,7 +109,14 @@ volumes:
       type: none
       o: bind
       device: /mnt/tank/shared/forgejo
+  # Disposable image/build cache: on the HDD pool (tank/cache) to spare the
+  # root SSD, which stalled under CI write load. The directory must exist before deploy.
   dind-data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /mnt/tank/cache/forgejo-dind
   runner-data:
 
 networks:
