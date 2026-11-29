@@ -1,0 +1,12 @@
+[Unit]
+Description=Recover containers stuck on overlay attach, after boot and every 5 minutes
+
+[Timer]
+# Boot leaves dockerd and swarm busy for a few minutes; give the first pass room.
+OnBootSec=3min
+# Also covers dockerd restarts without a reboot (apt upgrades of docker-ce).
+OnUnitActiveSec=5min
+Unit=foundry-boot-recover.service
+
+[Install]
+WantedBy=timers.target

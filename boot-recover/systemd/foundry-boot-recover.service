@@ -1,0 +1,9 @@
+[Unit]
+Description=Start compose containers stuck on a failed swarm overlay attach
+
+[Service]
+Type=oneshot
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+ExecStart=/home/home/imapps/foundry/boot-recover/bin/recover-stuck-containers.sh
+SyslogIdentifier=foundry-boot-recover
+TimeoutStartSec=5min
