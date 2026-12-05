@@ -1,6 +1,6 @@
 services:
   mongodb:
-    image: mongo:7.0
+    image: mongo:9.0
     container_name: mongodb
     restart: unless-stopped
     # No host ports and no Traefik route: Mongo speaks its own wire protocol,
