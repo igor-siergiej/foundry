@@ -2,7 +2,7 @@ name: homeassistant
 
 services:
   homeassistant:
-    image: ghcr.io/home-assistant/home-assistant:2024.12.5
+    image: ghcr.io/home-assistant/home-assistant:2026.12.0
     container_name: homeassistant
     restart: unless-stopped
     volumes:
