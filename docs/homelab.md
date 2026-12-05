@@ -138,8 +138,7 @@ Two reachability tiers — don't assume a server is a native deferred tool just 
 Notes:
 - **None of dokploy/cloudflare/grafana/tailscale/trello are native Claude Code deferred tools** — they're `mcp-cli`-CLI-only, by design (see user CLAUDE.md: avoids deferred-tool context bloat). Only Gmail/Drive/Calendar/Figma/GitHub/Playwright are registered natively (check with `claude mcp list`).
 - `~/.mcp_servers.json` is vault-rendered (see dotfiles `docs/secrets.md`), not hand-edited — the checked-in shape lives at dotfiles `docs/mcp_servers.json.template`.
-- **`~` is not `/home/home` inside a Paperclip agent run.** Paperclip sandboxes `HOME` to a per-run temp dir, so every `~/.mcp_servers.json` above resolves to a nonexistent file and *all* of these MCPs look unreachable. Use the absolute path — `mcp-cli --config /home/home/.mcp_servers.json call-tool dokploy-mcp:<tool>`. Verified working 2026-09-27.
-- **MagicDNS on `foundry` — broken until 2026-09-27, now fixed.** See §4a. If `*.ts.net` stops resolving here again, that's the thing to check: the Paperclip control-plane MCPs (`home.tail2d4575.ts.net:8444`) fail at session start with `ENOTFOUND` and the fallback is `curl --resolve <host>:<port>:100.79.92.93`.
+- **MagicDNS on `foundry` — broken until 2026-09-27, now fixed.** See §4a. If `*.ts.net` stops resolving here again, that's the thing to check: tailnet hosts (e.g. the jott server `home.tail2d4575.ts.net:8787`) fail with `ENOTFOUND` and the fallback is `curl --resolve <host>:<port>:100.79.92.93`.
 - **`cloudflare-api` needs a one-time OAuth sign-in per machine.** Its config entry is an `npx mcp-remote` stdio wrapper (`mcp-cli` only speaks stdio). Signed in on `home` 2026-10-18 (token in `/home/home/.mcp-auth/mcp-remote-v1/*_tokens.json`); see §4b to redo it. Tools are `search` (OpenAPI spec), `execute` (JS calling `cloudflare.request()`), `docs`, `whoami`.
 - **Don't assume which machine you're on.** A SessionStart hook (`~/.claude/hooks/machine-context.sh`, dotfiles-managed) injects machine identity (hostname/tailscale IP → known role, e.g. this box IS `foundry` itself with direct docker access) at session start — read that context instead of assuming "laptop, reach host via tailscale". If the hook reports "unrecognized machine", check `hostname`/`tailscale status` yourself before trusting anything below that assumes a specific box.
 
@@ -198,7 +197,7 @@ MCP_REMOTE_CONFIG_DIR=/home/home/.mcp-auth \
 # paste the printed https://mcp.cloudflare.com/authorize?... URL into your local browser
 ```
 
-Agents then use it normally, but **must** pin the auth dir, because Paperclip sandboxes `HOME`:
+Agents then use it normally, pinning the auth dir:
 
 ```sh
 MCP_REMOTE_CONFIG_DIR=/home/home/.mcp-auth \
@@ -317,9 +316,15 @@ has no `@smoke`-tagged tests, so its run executes nothing. Diagram:
 
 ## 9. Backups & restore drill
 
-The `backups/` directory ships a nightly backup suite + a weekly restore
-drill. Both run as systemd timers on the foundry host and post to the
-same Discord webhook as Gatus / smoke routine. Diagrams:
+The `backups/` directory ships a nightly backup suite and a weekly restore drill.
+On 2026-11-05 the general `foundry-backup` and `foundry-restore-drill` units were not installed.
+GregTech now has an installed, enabled `gtnh-backup.timer` at **02:00 UTC**, running
+`backups/bin/gtnh-backup.sh` to back up `OmniSlop` and supporting state to the ZFS mirror,
+then extract and validate the archive. Seven-day retention applies only after a passing
+drill and excludes manual rollback archives. The first scheduled-service manual run passed;
+see [`../gtnh/README.md`](../gtnh/README.md#backups). This job logs failures to the journal,
+with no Discord notification configured. The general suite below describes the shipped
+templates, not verified active schedules. Diagrams:
 [`diagrams/data-storage.excalidraw`](./diagrams/data-storage.excalidraw),
 [`diagrams/ops-automation.excalidraw`](./diagrams/ops-automation.excalidraw).
 
@@ -336,7 +341,7 @@ prunes by `RETENTION_DAYS`, and exits non-zero on any failure.
 | forgejo | `backups/config/forgejo.sh` | SQLite `.backup` of `gitea.db` + bare repos + `app.ini`/`jwt`, tar'd |
 | navidrome | `backups/config/navidrome.sh` | SQLite `.backup` of `navidrome.db` |
 | homeassistant | `backups/config/homeassistant.sh` | tar of `/mnt/tank/shared/homeassistant/config` (excludes deps, recorder DB) |
-| gtnh | `backups/config/gtnh.sh` | `rcon-cli save-all` then alpine sidecar tar |
+| gtnh | `backups/config/gtnh.sh` | disable autosaving, flush, tar `OmniSlop` + supporting state; re-enable autosaving on exit; extract and validate every run |
 
 Not yet backed up: rustfs (S3 mirror with a read-only IAM user, ~150 MB), opensearch (rebuild from
 mongo), jellyfin / audiobookshelf / monitoring / mixtape / resilio-sync
