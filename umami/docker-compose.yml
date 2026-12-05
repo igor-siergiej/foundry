@@ -46,7 +46,7 @@ name: umami
 
 services:
   umami-db:
-    image: postgres:16-alpine@sha256:9d9e487c1bd6413c52ccb3c02f46c8e37fa1e1d1a32a84519eb4e68d0ad1da30
+    image: postgres:19-alpine@sha256:8e81a484097154610d0b72f2fd1b70e1f8c31fd6b743b6d0da8b2a8c1ab2ea1d
     container_name: umami-db
     restart: unless-stopped
     environment:
