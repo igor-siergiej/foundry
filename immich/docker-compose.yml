@@ -33,7 +33,7 @@ services:
       - immich
 
   redis:
-    image: docker.io/redis:7-alpine
+    image: docker.io/redis:8-alpine
     container_name: immich-redis
     restart: unless-stopped
     networks:
