@@ -1,6 +1,6 @@
 services:
   opensearch:
-    image: opensearchproject/opensearch:2.19.1
+    image: opensearchproject/opensearch:2.19.8
     container_name: opensearch
     restart: unless-stopped
     # Deliberately no `ports:` — internal Docker network only. On-host apps reach it as

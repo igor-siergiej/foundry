@@ -9,7 +9,7 @@ services:
     # exec, container create, volume mount — stays 403. Logs come from
     # /var/lib/docker/containers/* via a read bind, not the API.
     # Pinned 2026-10-18 (SECURITY-AUDIT #8); Dependabot bumps via :latest's new digest
-    image: tecnativa/docker-socket-proxy@sha256:1f5038b54f06c3e18422902cf00ba21803d1c97805aae032e5e6673d532d3459
+    image: tecnativa/docker-socket-proxy@sha256:be1ac64f33bd82043beb504822a17ba6b71668ea1ad7cf51a9a01d27bb7ab047
     container_name: docker-socket-proxy
     restart: unless-stopped
     environment:
@@ -33,7 +33,7 @@ services:
       - monitoring
 
   promtail:
-    image: grafana/promtail:3.3.2
+    image: grafana/promtail:3.6.11
     container_name: promtail
     restart: unless-stopped
     command: -config.file=/etc/promtail/promtail.yml
@@ -48,7 +48,7 @@ services:
       - docker-socket-proxy
 
   prometheus:
-    image: prom/prometheus:v3.2.1
+    image: prom/prometheus:v3.16.0
     container_name: prometheus
     restart: unless-stopped
     user: "65534:65534"
@@ -92,7 +92,7 @@ services:
       - monitoring
 
   node-exporter:
-    image: prom/node-exporter:v1.9.1
+    image: prom/node-exporter:v1.13.1
     container_name: node-exporter
     restart: unless-stopped
     pid: host
@@ -108,7 +108,7 @@ services:
     # Pinned 2026-10-26 (12.4.13; SECURITY-AUDIT #8). Still go1.26.9, so Go does not block the eMudhra
     # intermediates, and its Alpine bundle trusts the emSign chain (rejects the AAA one). No Grafana
     # release is on go1.26.10 / go1.27.3 yet; release-12.4.14 is go1.26.10: bump to 12.4.14 when it ships.
-    image: grafana/grafana:12.4.13@sha256:41bbc1b5e04416f81891806076db2a2ff60a5d4da5f78d36a88b033a8c199185
+    image: grafana/grafana:12.4.16@sha256:982fa6bf18cc38280a30bf08c3b673486067d4805b25a9d4756688a689a993c7
     container_name: grafana
     restart: unless-stopped
     user: "472:472"
@@ -146,7 +146,7 @@ services:
 
   gatus:
     # Pinned 2026-10-26 (:latest built 2026-10-23 from fae6ede, go1.27.3: eMudhra intermediates blocked, CVE-2026-111943; SECURITY-AUDIT #8); Dependabot bumps via :latest's new digest
-    image: twinproduction/gatus@sha256:d04f9cc90641cb9728fa04c635da5c290258047c91ca0d3b3a50da7be407c5cf
+    image: twinproduction/gatus@sha256:23b615b82e5fbdfa9a8d3803125e0ab58b4112924e3945a808e8a758d284a927
     container_name: gatus
     restart: unless-stopped
     extra_hosts:

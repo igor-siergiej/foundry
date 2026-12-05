@@ -8,7 +8,7 @@ name: forgejo
 
 services:
   forgejo:
-    image: data.forgejo.org/forgejo/forgejo:17.0.1@sha256:fcd19ff4ebc85fb098a67e8e1d0d5a84d07dd6e8a23edcfdfd5b71a6178953be
+    image: data.forgejo.org/forgejo/forgejo:17.0.2@sha256:879f4f10a98e3e167b32cde5f7ae3af0163d50bfacf567559a27a0e95a95670c
     container_name: forgejo
     restart: unless-stopped
     environment:
@@ -45,7 +45,7 @@ services:
   # so they use blocky (192.168.68.17); a public resolver would not know the name.
   # Privileged is required for dockerd-in-docker.
   dind:
-    image: data.forgejo.org/oci/docker:29-dind@sha256:7bf70dcb85c822e3fa6f2d332143e474b99147b9d7b39102b0cfe8b04a7dd61b
+    image: data.forgejo.org/oci/docker:29-dind@sha256:788c403e819858c41171119a6fa32ac79431d3ea5b50596a9712a5a7db5a1679
     container_name: forgejo-dind
     restart: unless-stopped
     privileged: true
@@ -56,7 +56,7 @@ services:
       - forgejo
 
   runner:
-    image: data.forgejo.org/forgejo/runner:13.2.1@sha256:568cea8c15ddc01fc8f330124892f572af7db37fa28344a2c1914405793bf61d
+    image: data.forgejo.org/forgejo/runner:13.3.0@sha256:99467ac759767c1e47088d766dc452d70a64cd737b077e9a374cf97927c2f015
     container_name: forgejo-runner
     restart: unless-stopped
     depends_on:
