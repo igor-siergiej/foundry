@@ -33,9 +33,12 @@ name: umami
 #   umami     (umami-software/umami v3). Traefik on `dokploy-network`
 #             routes `analytics.imapps.uk` → umami:3000 (LAN/tailnet) and
 #             the two tracker paths above (public).
-#   umami-db  (postgres:16-alpine) — bind-mounted /mnt/tank/shared/umami,
+#   umami-db  (postgres:19-alpine) — bind-mounted /mnt/tank/shared/umami-pg
+#             at /var/lib/postgresql (18+ images keep PGDATA in a
+#             <major>/docker subdirectory, so pg_upgrade --link works),
 #             TZ=UTC (skip pg's America/Los_Angeles default; analytics
-#             want day-boundary UTC).
+#             want day-boundary UTC). /mnt/tank/shared/umami holds the old
+#             v16 data directory from before the 2026-12-05 dump/restore.
 #
 # Tracker endpoints to make adblock lists less effective:
 #   TRACKER_SCRIPT_NAME      = "p.js"            (was "script.js")
@@ -57,8 +60,8 @@ services:
       PGTZ: UTC
     volumes:
       - type: bind
-        source: /mnt/tank/shared/umami
-        target: /var/lib/postgresql/data
+        source: /mnt/tank/shared/umami-pg
+        target: /var/lib/postgresql
         bind:
           create_host_path: true
     healthcheck:
