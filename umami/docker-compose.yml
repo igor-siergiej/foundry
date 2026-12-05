@@ -84,6 +84,8 @@ services:
       DATABASE_URL: postgresql://umami:${UMAMI_DB_PASSWORD}@umami-db:5432/umami
       DATABASE_TYPE: postgresql
       APP_NAME: "Homelab Analytics"
+      # Required since the Dec 2026 image: signs sessions and share tokens.
+      APP_SECRET: ${UMAMI_APP_SECRET}
       # Reduce exposure to common adblock / privacy lists.
       TRACKER_SCRIPT_NAME: p.js
       COLLECT_API_ENDPOINT: /p
