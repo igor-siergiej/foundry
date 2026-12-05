@@ -2,7 +2,7 @@ name: zennotes
 
 services:
   zennotes:
-    image: adibhanna/zennotes:2.84.1@sha256:c106169f79adcaf6260522ea6a038c5b1cc043b710c5380dca3588ab57d1f8cc
+    image: adibhanna/zennotes:2.97.0@sha256:a665171b4aeefacb74e2af1b95ffc8f084024d721ea3351aa8a61b07a5108b7a
     container_name: zennotes
     restart: unless-stopped
     user: "1000:1000"
