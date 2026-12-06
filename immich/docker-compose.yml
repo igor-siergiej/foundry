@@ -20,6 +20,9 @@ services:
       - /dev/dri:/dev/dri
     volumes:
       - immich-upload:/usr/src/app/upload
+      # Thumbnails and previews live on the NVMe (Docker's volume dir), not the HDD
+      # pool, so the timeline doesn't wait on disk seeks. Regenerable, so no mirror needed.
+      - immich-thumbs:/usr/src/app/upload/thumbs
     networks:
       - immich
 
@@ -61,6 +64,7 @@ volumes:
       o: bind
       device: /mnt/tank/shared/immich
   immich-pgdata:
+  immich-thumbs:
   model-cache:
 
 networks:
