@@ -34,7 +34,7 @@ on LAN/tailnet, Grafana's own login is the only gate and Gatus is open.
 ## Config
 
 - `config/prometheus/prometheus.yml` — scrape jobs: prometheus, cadvisor, node-exporter, loki, blocky
-  (`blocky:4000`), tandra-api (`app-hack-neural-circuit-s9qq5e:4001/api/metrics`), kivo (`kivo-api-1pae1e:3008`).
+  (`blocky:4000`), tandra-api (`app-hack-neural-circuit-s9qq5e:4001/api/metrics`), kivo (`kivo-api-1pae1e:3008`), slop-times-api (`apps-slop-times-api-ax4dmv:3001/api/metrics`).
   The app targets use Dokploy's suffixed swarm service names; update them if the suffix changes.
 - `config/prometheus/alerts.yml` — `TargetDown`, `HostDiskSpaceLow`, `HostMemoryHigh`,
   `ContainerOOMKilled`. `prometheus.yml` has no `alerting:`/Alertmanager block, so these only show
@@ -44,7 +44,7 @@ on LAN/tailnet, Grafana's own login is the only gate and Gatus is open.
   `DISCORD_WEBHOOK_URL`.
 - `config/grafana/dashboards/` — host metrics, container resources, tank storage, tandra
   web/api (`tandra-web.json` / `tandra-api.json`, uids `tandra-web` / `tandra-api`), jewellery-catalogue
-  web/api, kivo.
+  web/api, kivo, slop-times LLM usage (`slop-times-llm.json`, uid `slop-times-llm`).
 - `config/gatus/config.yaml` — 32 endpoints. Container-DNS checks where Gatus shares a network with
   the target; public `https://<app>.imapps.uk` for Dokploy apps and vaultwarden; sentinel-api via its
   swarm name. Alerts: Discord, 3 failures to fire, 2 successes to resolve.

@@ -54,3 +54,12 @@ scrape_configs:
         labels:
           service: jewellery-catalogue-api
     metrics_path: /api/metrics
+
+  # Slop Times API — exposes Prometheus metrics at /api/metrics (LLM calls, tokens, spend).
+  # Reachable on dokploy-network via the Dokploy appName of the slop-times-api app.
+  - job_name: slop-times-api
+    static_configs:
+      - targets: ["apps-slop-times-api-ax4dmv:3001"]
+        labels:
+          service: slop-times-api
+    metrics_path: /api/metrics
