@@ -40,7 +40,7 @@ on LAN/tailnet, Grafana's own login is the only gate and Gatus is open.
   `ContainerOOMKilled`. `prometheus.yml` has no `alerting:`/Alertmanager block, so these only show
   in the Prometheus UI; they do not notify.
 - `config/grafana/provisioning/alerting/` — Grafana-managed alerts (swap, memory, CPU/load, root disk,
-  ZFS pool `tank` not online, container restart loop, Traefik ACME renewal failing), contact point via
+  ZFS pool `tank` not online, container restart loop, Traefik ACME renewal failing, Slop Times LLM spend/limit/errors), contact point via
   `DISCORD_WEBHOOK_URL`.
 - `config/grafana/dashboards/` — host metrics, container resources, tank storage, tandra
   web/api (`tandra-web.json` / `tandra-api.json`, uids `tandra-web` / `tandra-api`), jewellery-catalogue

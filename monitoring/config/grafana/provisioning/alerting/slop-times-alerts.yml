@@ -1,0 +1,144 @@
+apiVersion: 1
+
+# Slop Times LLM usage. Same contact point and policy as host-alerts.yml.
+
+groups:
+  - orgId: 1
+    name: slop-times-llm
+    folder: Alerts
+    interval: 5m
+    rules:
+      - uid: slop-times-llm-spend
+        title: Slop Times LLM spend high
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              expr: 'sum(increase(slop_times_llm_cost_usd_total[24h]))'
+              queryType: range
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: A
+              reducer: last
+              refId: B
+          - refId: C
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [0.1]
+              refId: C
+        noDataState: OK
+        execErrState: Error
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Slop Times LLM spend over $0.10 in 24h"
+          description: "Normal is a few cents a day on qwen/qwen3.7-flash. Check the Slop Times LLM dashboard for the purpose and model driving it, and whether LLM_MODEL_* got switched back to a pricier model."
+
+      - uid: slop-times-llm-limit
+        title: Slop Times LLM daily limit hit
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              expr: 'sum(increase(slop_times_llm_requests_total{outcome="limited"}[1h]))'
+              queryType: range
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: A
+              reducer: last
+              refId: B
+          - refId: C
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [0]
+              refId: C
+        noDataState: OK
+        execErrState: Error
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Slop Times refused LLM calls because LLM_DAILY_LIMIT was reached"
+          description: "Classification is falling back to the heuristics until the next UTC day. Raise LLM_DAILY_LIMIT in Dokploy or find what is burning calls (ingest cron, a source flooding posts)."
+
+      - uid: slop-times-llm-errors
+        title: Slop Times LLM errors
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              expr: 'sum(increase(slop_times_llm_requests_total{outcome="error"}[1h])) > bool 10 and sum(increase(slop_times_llm_requests_total{outcome="error"}[1h])) > sum(increase(slop_times_llm_requests_total{outcome="ok"}[1h]))'
+              queryType: range
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: A
+              reducer: last
+              refId: B
+          - refId: C
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [0]
+              refId: C
+        noDataState: OK
+        execErrState: Error
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "More than 10 failed LLM calls in an hour, and more failures than successes"
+          description: "Classification is silently falling back to the heuristics. Check slop-times-api logs and the model in LLM_MODEL_*: a reasoning model returning empty content, a retired model, or no credit on the OpenRouter key."
