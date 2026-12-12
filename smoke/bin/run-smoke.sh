@@ -10,7 +10,8 @@
 #                           which is rendered from the Vaultwarden item
 #                           `foundry.smoke.env` via the bw-render-template
 #                           pattern in dotfiles/docs/secrets.md.
-#   KANBAN_CLI_REPO_ROOTS — defaults to /home/home/imapps.
+#   SMOKE_APPS            — optional, space-separated app names to run instead of
+#                           the default list (e.g. SMOKE_APPS="jewellery-catalogue").
 #
 # Exit code: 0 if every app's @smoke passed, 1 otherwise (after posting).
 #
@@ -24,12 +25,14 @@ if [ -z "$DISCORD_WEBHOOK_URL" ]; then
   exit 2
 fi
 
-export KANBAN_CLI_REPO_ROOTS="${KANBAN_CLI_REPO_ROOTS:-/home/home/imapps}"
-
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 # Each entry is a checkout directory next to foundry (../<name>) whose
 # jott-config.json supplies the production baseUrl (tandra: https://app.tandra.uk).
-APPS=(tandra jewellery-catalogue kivo mixtape)
+if [ -n "${SMOKE_APPS:-}" ]; then
+  read -ra APPS <<<"$SMOKE_APPS"
+else
+  APPS=(tandra jewellery-catalogue kivo mixtape)
+fi
 
 WORKDIR="$(mktemp -d -t foundry-smoke.XXXXXX)"
 trap 'rm -rf "$WORKDIR"' EXIT
@@ -51,28 +54,38 @@ run_one() {
     return 0
   fi
 
+  local repo="$REPO_ROOT/../$name"
+  local smoke_grep test_command
+  smoke_grep="$(jq -r '.e2e.smokeGrep // "@smoke"' "$cfg")"
+  test_command="$(jq -r 'if .e2e.configPath then .e2e.testCommand // empty else empty end' "$cfg")"
+  if [ -z "$test_command" ]; then
+    echo "[smoke] $name: no Playwright e2e (e2e.configPath/testCommand) in jott-config.json, skipping"
+    printf 'skipped (no e2e config)\n'
+    return 0
+  fi
+
   local out="$WORKDIR/$name.json"
   local started
   started="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
-  echo "[smoke] $name: running @smoke against $base_url"
-  if kanban-cli e2e live "$REPO_ROOT/../$name" \
-        --url "$base_url" >"$out" 2>&1; then
-    local passed
-    passed="$(jq -r '.passed // false' "$out" 2>/dev/null || echo false)"
-    if [ "$passed" = "true" ]; then
-      echo "[smoke] $name: OK"
-      return 0
-    fi
+  # Run the app's own e2e command (it knows its runtime and config); its Playwright config reads
+  # E2E_BASE_URL and skips the local stack/mock auth when it is set. CI must be unset, or configs
+  # start their local webServers.
+  echo "[smoke] $name: running $smoke_grep against $base_url"
+  if (cd "$repo" && env -u CI E2E_BASE_URL="$base_url" bash -c "$test_command --grep '$smoke_grep' --reporter=json") \
+        >"$out" 2>"$out.err"; then
+    echo "[smoke] $name: OK"
+    return 0
   fi
 
-  # Failure path. Build a triage block: failing tests + recent container log tail.
+  # Failure path. Build a triage block: failing specs (Playwright JSON reporter) + last deploys.
   local failed_tests
-  failed_tests="$(jq -r '.failedTests // [] | map("  - \(.title // .name // "?")\n    \(.error // "")") | join("\n")' \
-                   "$out" 2>/dev/null || echo "(could not parse failure detail)")"
-  local log_tail
-  log_tail="$(docker logs --tail 40 "$(jq -r '.name // empty' "$out" 2>/dev/null)" 2>/dev/null \
-              | tail -25 || true)"
+  failed_tests="$(jq -r '[.. | objects | select(has("specs")) | .specs[] | select(.ok == false)
+                          | "  - \(.title)\n    \((.tests[0].results[0].error.message // "") | split("\n")[0])"] | join("\n")' \
+                   "$out" 2>/dev/null)"
+  if [ -z "$failed_tests" ]; then
+    failed_tests="  (no spec detail: $(head -c 300 "$out.err" | tr '\n' ' '))"
+  fi
   local last_deploy
   last_deploy="$(mcp-cli --config /home/home/.mcp_servers.json \
                    call-tool dokploy-mcp:deployment.allByCompose \
@@ -85,14 +98,12 @@ run_one() {
     --arg url "$base_url" \
     --arg started "$started" \
     --arg failed "$failed_tests" \
-    --arg logs "$log_tail" \
     --arg deploy "$last_deploy" \
     '{
        app: $app,
        url: $url,
        startedAt: $started,
        failedTests: $failed,
-       containerLogTail: $logs,
        lastDeploys: $deploy
      }' \
     > "$WORKDIR/$name.triage.json"

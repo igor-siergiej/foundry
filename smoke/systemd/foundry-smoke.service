@@ -1,6 +1,6 @@
 [Unit]
 Description=Foundry nightly prod smoke routine
-# After network-online so kanban-cli can reach vault.imapps.uk + prod apps.
+# After network-online so Playwright can reach the prod apps.
 After=network-online.target
 Wants=network-online.target
 

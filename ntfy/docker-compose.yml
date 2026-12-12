@@ -1,7 +1,6 @@
 name: ntfy
 
-# Push notifications for the kanban-cli factory dispatcher (jott cards
-# kanban-cli #171): it POSTs to http://100.79.92.93:8090/jott-factory when a
+# Push notifications for the jott factory dispatcher: it POSTs to http://100.79.92.93:8090/jott-factory when a
 # card ends blocked or done, and the ntfy Android app subscribes to that topic.
 #
 # Tailnet only, like jott: published on foundry's tailnet IP, no Traefik

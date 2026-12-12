@@ -11,12 +11,18 @@ This is the second layer: real end-to-end flows.
 
 - `smoke/bin/run-smoke.sh` — iterates over `tandra`, `jewellery-catalogue`,
   `kivo`, `mixtape` (checkout directories next to foundry, e.g. `../tandra`).
-  For each, calls `kanban-cli e2e live <repo> --url <production baseUrl>`
-  (which runs only `@smoke`-tagged specs by default, scoped to that repo's
-  `e2e.smokeGrep` from `jott-config.json`; tandra's is `https://app.tandra.uk`).
-- Apps without a `jott-config.json` or `environments.production.baseUrl` are
-  skipped with a log line — they're added when the kanban-worker bootstraps
-  them.
+  For each, runs the repo's own `e2e.testCommand` from its `jott-config.json`
+  with `--grep <e2e.smokeGrep>` (default `@smoke`) and `E2E_BASE_URL` set to
+  `environments.production.baseUrl` (tandra's is `https://app.tandra.uk`), with
+  `CI` unset so the app's Playwright config doesn't start a local stack.
+- Apps without a `jott-config.json`, a production `baseUrl`, or a Playwright
+  `e2e.configPath`/`testCommand` are skipped with a log line.
+- `SMOKE_APPS="jewellery-catalogue tandra"` runs only those apps (a one-off
+  check; needs a dummy `DISCORD_WEBHOOK_URL` if you don't want an alert).
+- Each checkout needs the Chromium build its pinned Playwright expects:
+  `bunx --bun playwright install chromium` inside it after a Playwright bump. This
+  host is Ubuntu 26.04, which older Playwright releases reject; prefix the install with
+  `PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=ubuntu24.04-x64`.
 
 ## Failure path
 
