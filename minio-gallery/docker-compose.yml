@@ -7,7 +7,7 @@ name: minio-gallery
 services:
   filestash:
     # Pinned 2026-10-26 (:latest built 2026-10-26, go1.26.10 + Debian bundle that rejects the eMudhra intermediates, CVE-2026-111943; SECURITY-AUDIT #8); Dependabot bumps via :latest's new digest
-    image: machines/filestash@sha256:c1a2ad6de5583ecf9b1a21818990f8168ee99516f123c18e2311370c7b0828ba
+    image: machines/filestash@sha256:eb8ec92d388dbf4aea93c40f2f0570e033d186635fe8ce24a14bedf68b8bea1c
     container_name: minio-gallery
     restart: unless-stopped
     environment:

@@ -9,7 +9,7 @@ services:
     # exec, container create, volume mount — stays 403. Logs come from
     # /var/lib/docker/containers/* via a read bind, not the API.
     # Pinned 2026-10-18 (SECURITY-AUDIT #8); Dependabot bumps via :latest's new digest
-    image: tecnativa/docker-socket-proxy@sha256:be1ac64f33bd82043beb504822a17ba6b71668ea1ad7cf51a9a01d27bb7ab047
+    image: tecnativa/docker-socket-proxy@sha256:fd2294f299284d272199257f0455ec0e80557c34d5cf2803ff3fc8b6562a4d99
     container_name: docker-socket-proxy
     restart: unless-stopped
     environment:
@@ -21,7 +21,7 @@ services:
       - monitoring
 
   loki:
-    image: grafana/loki:3.3.2
+    image: grafana/loki:3.7.11
     container_name: loki
     restart: unless-stopped
     user: "10001:10001"
@@ -48,7 +48,7 @@ services:
       - docker-socket-proxy
 
   prometheus:
-    image: prom/prometheus:v3.16.0
+    image: prom/prometheus:v3.17.0
     container_name: prometheus
     restart: unless-stopped
     user: "65534:65534"
@@ -108,7 +108,7 @@ services:
     # Pinned 2026-10-26 (12.4.13; SECURITY-AUDIT #8). Still go1.26.9, so Go does not block the eMudhra
     # intermediates, and its Alpine bundle trusts the emSign chain (rejects the AAA one). No Grafana
     # release is on go1.26.10 / go1.27.3 yet; release-12.4.14 is go1.26.10: bump to 12.4.14 when it ships.
-    image: grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101
+    image: grafana/grafana:13.4.0@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2
     container_name: grafana
     restart: unless-stopped
     user: "472:472"
@@ -146,7 +146,7 @@ services:
 
   gatus:
     # Pinned 2026-10-26 (:latest built 2026-10-23 from fae6ede, go1.27.3: eMudhra intermediates blocked, CVE-2026-111943; SECURITY-AUDIT #8); Dependabot bumps via :latest's new digest
-    image: twinproduction/gatus@sha256:23b615b82e5fbdfa9a8d3803125e0ab58b4112924e3945a808e8a758d284a927
+    image: twinproduction/gatus@sha256:a695ee4266558a8994a426c054b63e344cf2da8b952fa1ef1165c2d25ba7fe78
     container_name: gatus
     restart: unless-stopped
     extra_hosts:
