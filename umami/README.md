@@ -152,7 +152,9 @@ the public internet. The trick is **Tailscale's split-DNS**:
      are in the app's website under hostname `tandra.uk`.
    - Jewellery Catalogue: domain `jewellery-catalogue.imapps.uk` (website id
      `7ce1421b-66bf-4da9-8340-3e418f32e72c`, created 2026-10-24, jott #126). Heatmaps on; session
-     replay OFF until the catalogue consent UI exists. Tracker served from
+     replay ON (2026-12-12, maxDuration 30 min, sample 1, mask `moderate`; Umami only accepts
+     `strict`|`moderate`): internal one-user tool, no consent UI, capture everything (jott #475).
+     Tracker served from
      `https://jewellery-catalogue.imapps.uk/pulse` (`umami-tracker-jc`
      router); runtime config is the Dokploy file mount
      `0kCTqeH-fQ2PdxwyGey_O` on `jewellery-catalogue-web`.
