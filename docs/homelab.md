@@ -207,6 +207,26 @@ MCP_REMOTE_CONFIG_DIR=/home/home/.mcp-auth \
 If the token is missing or expired the call doesn't error — it **hangs** on
 `Authentication required. Waiting for authorization...`. Always run it under `timeout`.
 
+## 4c. Host Docker address pools and Wake-on-LAN (set 2026-12-19)
+
+- **`/etc/docker/daemon.json` sets `default-address-pools: [{"base": "172.16.0.0/12", "size": 24}]`.**
+  Docker's built-in pools hold 31 local networks (15 × `/16` in 172.17–31, 16 × `/20` in 192.168/16);
+  with ~30 compose networks they ran out, and creating any new network (a new compose stack) failed
+  with `all predefined address pools have been fully subnetted`. The new pool gives 4096 `/24`s.
+  It avoids the swarm overlay pool (`10.0.0.0/8`) and the LAN (`192.168.68.0/22`); networks created
+  before the change keep their old subnets. Only read when `dockerd` starts. Validate edits with
+  `sudo dockerd --validate --config-file /etc/docker/daemon.json` before restarting: a broken file
+  stops `dockerd` from starting. Previous file: `daemon.json.bak-20261219`.
+- **Wake-on-LAN is on** for `enp4s0` (MAC `30:56:0f:a6:ae:74`): `wakeonlan: true` in
+  `/etc/netplan/00-installer-config.yaml` (netplan writes `WakeOnLan=magic` into the `.link` file
+  udev applies at boot). Check with `sudo ethtool enp4s0 | grep Wake-on` → `g`. Wake it from a LAN
+  machine with `wakeonlan 30:56:0f:a6:ae:74`. Not yet proven from full power-off: the BIOS may need
+  its PCIe/LAN wake option.
+- **A `dockerd` restart is a full outage, not a blip** (see the host updates gotcha in §10): compose
+  containers on `dokploy-network` can come back `Exited` with `network dokploy-network not found`,
+  which `foundry-boot-recover.timer` now picks up within a minute ([`boot-recover/`](../boot-recover/README.md)).
+  Stop `gtnh` first (`docker stop -t 180 gtnh`) and start it after; check the Forgejo runner is idle.
+
 ## 5. Projects & services (Dokploy inventory)
 
 Org `QhuDFk1KJXDHR2xy0nwcK`. 5 projects (`apps`, `nas`, `infra`, `gtnh`, `sentinel`), all in `production` environment.
