@@ -1,5 +1,5 @@
 [Unit]
-Description=Start compose containers stuck on a failed swarm overlay attach
+Description=Start compose containers whose networking failed at start
 
 [Service]
 Type=oneshot

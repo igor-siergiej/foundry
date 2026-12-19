@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
-# Restarts compose containers that dockerd gave up on after a restart because the swarm overlay
-# attach timed out ("attaching to network failed ... context deadline exceeded"). Docker's restart
-# policy never retries that failure, so the container stays Exited until someone starts it.
-# Only containers whose last error is exactly that are touched; swarm tasks are left to swarm.
+# Restarts compose containers that dockerd gave up on after a restart because their networking
+# failed to come up: the swarm overlay attach timed out ("attaching to network failed ... context
+# deadline exceeded"), the container started before the overlay existed ("network dokploy-network
+# not found"), or a published port was not free yet ("driver failed programming external
+# connectivity"). Docker's restart policy never retries these, so the container stays Exited until
+# someone starts it. Only containers whose last error is one of those are touched; swarm tasks are
+# left to swarm.
 set -uo pipefail
 
 dry_run=0
@@ -17,9 +20,13 @@ for id in "${ids[@]}"; do
     name=${name#/}
     [ "$swarm_task" = "_" ] || continue
     case "$policy" in always|unless-stopped) ;; *) continue ;; esac
-    case "$err" in *"attaching to network failed"*) ;; *) continue ;; esac
+    case "$err" in
+        *"attaching to network failed"* | *"network "*" not found"* | \
+            *"driver failed programming external connectivity"*) ;;
+        *) continue ;;
+    esac
 
-    echo "$name: stuck on network attach; recovering"
+    echo "$name: networking failed at start ($err); recovering"
     [ "$dry_run" = 1 ] && continue
 
     while IFS=$'\t' read -r net aliases; do

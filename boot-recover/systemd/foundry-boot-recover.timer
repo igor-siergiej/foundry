@@ -1,11 +1,13 @@
 [Unit]
-Description=Recover containers stuck on overlay attach, after boot and every 5 minutes
+Description=Recover containers whose networking failed at start, after boot and every minute
 
 [Timer]
 # Boot leaves dockerd and swarm busy for a few minutes; give the first pass room.
 OnBootSec=3min
-# Also covers dockerd restarts without a reboot (apt upgrades of docker-ce).
-OnUnitActiveSec=5min
+# Also covers dockerd restarts without a reboot (apt upgrades of docker-ce). Every minute because
+# blocky (the LAN's DNS) and Traefik are among the containers it recovers; a pass with nothing
+# stuck is one `docker ps`.
+OnUnitActiveSec=1min
 Unit=foundry-boot-recover.service
 
 [Install]
