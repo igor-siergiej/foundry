@@ -66,7 +66,16 @@ services:
         condition: service_started
     environment:
       DOCKER_HOST: tcp://dind:2375
-    command: forgejo-runner --config /config.yml daemon
+    # dockerd restarts every container at once on boot and ignores depends_on, and the
+    # daemon exits when DinD or git.imapps.uk (blocky + traefik) is not reachable yet.
+    # Wait for both instead of crash-looping.
+    command:
+      - sh
+      - -c
+      - |
+        until nc -z -w 2 dind 2375 2>/dev/null; do echo "waiting for dind"; sleep 2; done
+        until wget -q -T 5 -O /dev/null https://git.imapps.uk/api/healthz; do echo "waiting for git.imapps.uk"; sleep 5; done
+        exec forgejo-runner --config /config.yml daemon
     mem_limit: 2g
     volumes:
       - runner-data:/data
