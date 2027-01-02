@@ -13,7 +13,7 @@ services:
   vaultwarden:
     # Pinned 2026-10-26 (1.37.4: 7 Vaultwarden advisories incl. GHSA-69q9-v8p6-xvx3). Its Debian
     # bundle (ca-certificates 20250419) still trusts both eMudhra test chains; no fixed release yet.
-    image: vaultwarden/server:1.37.5@sha256:4fe17f415f90087377d37c755e0ea3cf189dcc6794e49cdd2a9adbb4937d9e1f
+    image: vaultwarden/server:1.38.0@sha256:56a42f2a8c00a9cdc4ba9e4bcbbe752799d2fa602544b380aa487ca1013ff950
     container_name: vaultwarden
     restart: unless-stopped
     environment:
