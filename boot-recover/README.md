@@ -4,7 +4,7 @@ Starts compose containers that `dockerd` gave up on after a reboot or a `dockerd
 
 ## Why
 
-Compose stacks that join the swarm overlay `dokploy-network` (forgejo, prometheus, …) need the
+Compose stacks that join the swarm overlay `dokploy-network` (prometheus, …) need the
 swarm manager to allocate a network attachment, which is a raft write on the root disk. During the
 boot storm the root disk is saturated (`/proc/pressure/io` "full" > 70%), the attach times out, and
 the container exits with:
@@ -14,8 +14,7 @@ failed to set up container networking: attaching to network failed, make sure yo
 ```
 
 Docker's `unless-stopped`/`always` policy never retries that, so the container stays `Exited (255)`.
-On 2026-11-29 this left Forgejo down for ~1h30m after a reboot, and the jott factory could not
-fetch or push (`fatal: repository 'https://git.imapps.uk/igor/jott.git/' not found`).
+On 2026-11-29 this left Forgejo (since retired) down for ~1h30m after a reboot.
 
 A plain `dockerd` restart (no reboot) fails differently: containers start before the swarm overlay
 is back and exit with `network dokploy-network not found`, and a published port can still be held
